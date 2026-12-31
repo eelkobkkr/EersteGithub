@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Wie ben ik?</title>
+<meta name="claude:search" content="Het raadspel Wie ben ik? voor twee spelers met één telefoon tegen je voorhoofd. De ander ziet in grote letters wie of wat je bent, jij stelt ja-neevragen. Met dieren, beroepen, sprookjes, tekenfilms en bekende mensen, eigen kaartjes, kaartjes per beurt of spelen op tijd. Oranje met gele plakbriefjes. Ook wel: voorhoofdspel, Heads Up, Who am I.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#ff7d33;--ink:#2c1338;--note:#ffe24f;--card:#fff;--ok:#0e8f6e;--soft:#f3e9f5}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{color-scheme:light;background:var(--bg);color:var(--ink);font:500 17px/1.35 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+h1{font-size:46px;line-height:1.05;font-weight:700;margin:0}h2{font-size:32px;line-height:1.1;font-weight:700;margin:0}
+p{margin:0}
+button{font:600 20px/1.1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:16px;min-height:54px;padding:6px 20px;cursor:pointer}
+button:active{transform:scale(.97)}
+.go{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{max-width:520px;margin:auto;min-height:100%;display:flex;flex-direction:column}
+#menu header{text-align:center;padding-top:14px}
+#art{display:block;width:100%;height:clamp(150px,30vh,230px);margin-top:-4px}
+.sheet{background:var(--card);border-radius:26px 26px 0 0;padding:18px 16px 20px;display:grid;gap:14px;flex:1;align-content:start}
+fieldset{border:0;margin:0;padding:0}legend,label.t{padding:0 0 6px;font-weight:600;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chips span{display:grid;place-items:center;height:44px;padding:0 14px;background:var(--soft);border-radius:22px;font-size:16px}
+.chips :checked+span{background:var(--note);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.chips :focus-visible+span{outline:3px solid var(--ink);outline-offset:1px}
+input.f,textarea{font:500 17px/1.35 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:13px;width:100%;padding:11px 13px;min-height:46px;-webkit-user-select:text;user-select:text}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#err{color:#b3123a;font-weight:600}
+@media(min-height:501px){#menu .go{position:sticky;bottom:12px;box-shadow:0 0 0 12px var(--card)}}
+#stage{position:fixed;left:50%;top:50%;background:var(--note);display:flex;flex-direction:column;padding:12px 18px 14px}
+#top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;font-size:18px;height:44px}
+#top button{min-height:44px;font-size:17px;background:#fff8}
+#bar{flex:1;height:12px;border-radius:6px;background:#2c133822;overflow:hidden}#bar i{display:block;height:100%;background:var(--ink);transform-origin:left}
+#name{flex:1;display:grid;place-items:center;text-align:center;font-weight:700;line-height:1;overflow:hidden}
+#btns{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
+#btns button{min-height:66px;font-size:24px;background:#fff}#btns #yes{background:var(--ok);color:#fff}
+body.nu,body.nu #stage{background:var(--note)}body.goed #stage{background:#53d6a6}
+#endS{padding:0}#endS header{padding:26px 16px 20px;text-align:center}
+#tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tot div{background:var(--soft);border-radius:18px;padding:12px;text-align:center;overflow-wrap:anywhere}#tot b{display:block;font-size:44px;line-height:1.05}
+#tot .nu{background:var(--note)}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#list li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:2px solid var(--soft);overflow-wrap:anywhere}
+#list span{flex:none;color:#6d5a75}#list .ok{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<main id="menu">
+  <header><h1>Wie ben ik?</h1>
+    <svg id="art" viewBox="0 0 400 210" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Een kind met een geel plakbriefje op het voorhoofd">
+      <path d="M92 210C70 90 120 22 204 22S334 92 308 210Z" fill="#5a2a1c"/><path d="M92 210C70 90 120 22 204 22c40 0 70 14 88 42-60-34-170-20-176 146Z" fill="#7a3d27"/>
+      <ellipse cx="108" cy="176" rx="17" ry="24" fill="#e99a6c"/><ellipse cx="292" cy="176" rx="17" ry="24" fill="#d98659"/>
+      <path d="M112 210C104 110 140 62 200 62s96 48 88 148Z" fill="#f7b487"/><path d="M288 210c8-100-28-148-88-148 46 14 62 70 58 148Z" fill="#e99a6c"/>
+      <path d="M112 128C116 60 160 44 208 48c50 4 76 32 80 80-30-12-44-34-50-52-28 22-84 26-126 52Z" fill="#5a2a1c"/>
+      <ellipse cx="162" cy="172" rx="21" ry="23" fill="#fff"/><ellipse cx="238" cy="172" rx="21" ry="23" fill="#fff"/>
+      <circle cx="166" cy="160" r="10.5" fill="#2c1338"/><circle cx="234" cy="160" r="10.5" fill="#2c1338"/><circle cx="169" cy="156" r="3.4" fill="#fff"/><circle cx="237" cy="156" r="3.4" fill="#fff"/>
+      <path d="M192 199q8 8 16 0" fill="none" stroke="#c46f45" stroke-width="5" stroke-linecap="round"/>
+      <g transform="rotate(-5 200 92)"><path d="M146 48h112v88H146z" fill="#a5522c" opacity=".45"/><path d="M142 42h112v72q-4 12-18 14H142z" fill="#ffe24f"/><path d="M142 42h112v14H142z" fill="#f4cd2b"/><path d="M254 114q-14-2-16 0-2 6-2 14 14-2 18-14z" fill="#dcb31d"/>
+      <text x="198" y="116" text-anchor="middle" font-family="Fredoka,ui-rounded,sans-serif" font-weight="700" font-size="66" fill="#2c1338">?</text></g>
+    </svg>
+  </header>
+  <form class="sheet" id="opt">
+    <p>Hou de telefoon tegen je voorhoofd. De ander zegt alleen ja of nee.</p>
+    <fieldset><legend>Kaartjes</legend><div class="chips" id="cats"></div></fieldset>
+    <fieldset><legend>Een beurt duurt</legend><div class="chips" id="turns"></div></fieldset>
+    <fieldset><legend>Spelers</legend><div class="two"><input class="f" id="n0" aria-label="Naam speler 1" maxlength="14" autocomplete="off"><input class="f" id="n1" aria-label="Naam speler 2" maxlength="14" autocomplete="off"></div></fieldset>
+    <div><label class="t" for="mine">Eigen kaartjes, één per regel</label><textarea id="mine" rows="2" maxlength="2000" placeholder="Oma, de buurman, onze kat…"></textarea></div>
+    <p id="err" role="alert" hidden></p>
+    <button class="go" id="play">Spelen</button>
+  </form>
+</main>
+
+<div id="stage" hidden>
+  <div id="top"><button type="button" id="stop">Stop</button><div id="bar"><i></i></div><span id="info"></span></div>
+  <div id="name" aria-live="polite"></div>
+  <div id="btns"><button type="button" id="no">Overslaan</button><button type="button" id="yes">Geraden!</button></div>
+</div>
+
+<main id="endS" hidden>
+  <header><h1 id="endT"></h1></header>
+  <div class="sheet"><div id="tot"></div><ul id="list"></ul><button class="go" id="next"></button><button type="button" id="toMenu">Menu</button></div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const CARDS = {
+  Dieren: 'Olifant,Giraffe,Pinguïn,Krokodil,Kangoeroe,Eekhoorn,Haai,Kip,Koe,Egel,Vleermuis,Luiaard,Papegaai,Slang,Kameel,Octopus,Vlinder,Schildpad,Wolf,Flamingo,Paard,Muis,IJsbeer,Aap,Slak,Dolfijn,Pauw,Mug,Zebra,Kikker',
+  Beroepen: 'Brandweerman,Tandarts,Kapper,Juf,Piloot,Bakker,Politieagent,Dierenarts,Kok,Astronaut,Boer,Dokter,Clown,Postbode,Voetballer,Goochelaar,Vuilnisman,Schilder,Buschauffeur,Duiker,Rechter,Loodgieter,Zanger,Ballerina,Fotograaf,Koning,Opticien,Badmeester,Detective,Tuinman',
+  Sprookjes: 'Roodkapje,Sneeuwwitje,Assepoester,Doornroosje,Repelsteeltje,De gelaarsde kat,Rapunzel,De boze wolf,Hans en Grietje,Klein Duimpje,Pinokkio,De kikkerkoning,Holle Bolle Gijs,Langnek,Peter Pan,Kapitein Haak,Aladdin,Een draak,Een eenhoorn,Een zeemeermin,Een heks,Een kabouter,De tandenfee,Een ridder,Een spook,Robin Hood',
+  Tekenfilm: 'Elsa,Olaf,Nijntje,Mickey Mouse,Donald Duck,SpongeBob,Pikachu,Super Mario,Bluey,Peppa Pig,Shrek,Nemo,Winnie de Poeh,Pippi Langkous,Harry Potter,Simba,Vaiana,Jip en Janneke,Een Minion,Buzz Lightyear,Dora,Garfield,Paddington,Batman,Spider-Man,Barbie,Dikkie Dik,Hello Kitty,Matilda,Buurman en Buurman',
+  Bekend: 'Sinterklaas,De Kerstman,Koning Willem-Alexander,Koningin Máxima,Max Verstappen,Vincent van Gogh,Rembrandt,Taylor Swift,Lionel Messi,Cleopatra,Michiel de Ruyter,Albert Einstein,Mozart,Sifan Hassan,Annie M.G. Schmidt,André Kuipers,Lieke Martens,Roald Dahl,Charlie Chaplin,Leonardo da Vinci,Julius Caesar,De paashaas,Napoleon,Michael Jackson,Virgil van Dijk'
+};
+for (const k in CARDS) CARDS[k] = CARDS[k].split(',');
+const CATS = [...Object.keys(CARDS), 'Eigen'], TURNS = [['k3', '3 kaartjes'], ['k5', '5 kaartjes'], ['t60', '1 minuut'], ['t120', '2 minuten']], KEY = 'wie-ben-ik';
+let S = {screen: 'menu', cats: ['Dieren', 'Sprookjes', 'Tekenfilm'], turn: 'k3', names: ['', ''], mine: '', who: 0, score: [0, 0], cur: '', log: [], left: 0};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({cats: S.cats, turn: S.turn, names: S.names, mine: S.mine})); } catch {} };
+try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k of ['cats', 'turn', 'names', 'mine']) if (o[k] !== undefined) S[k] = o[k]; } catch {}
+const nm = i => S.names[i].trim() || `Speler ${i + 1}`, timed = () => S.turn[0] === 't', size = () => +S.turn.slice(1);
+
+let ac;
+function tone(f, d = .15, at = 0, v = .22) {
+  try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); } catch {}
+}
+
+/* ---------- kaartjes ---------- */
+const seen = new Set();
+const deck = () => [...new Set(S.cats.flatMap(k => k === 'Eigen' ? S.mine.split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean) : CARDS[k] || []))];
+function draw() {
+  const all = deck(); let pool = all.filter(x => !seen.has(x));
+  if (!pool.length) { all.forEach(x => seen.delete(x)); pool = all.length > 1 ? all.filter(x => x !== S.cur) : all; }
+  S.cur = pool[Math.floor(Math.random() * pool.length)]; seen.add(S.cur);
+}
+
+/* ---------- liggend speelveld, ook als het scherm rechtop vergrendeld staat ---------- */
+function layout() {
+  const w = innerWidth, h = innerHeight, turn = h > w, s = $('stage').style;
+  s.width = (turn ? h : w) + 'px'; s.height = (turn ? w : h) + 'px'; s.transform = `translate(-50%,-50%) rotate(${turn ? 90 : 0}deg)`; fit();
+}
+function fit() {
+  const el = $('name'); if ($('stage').hidden || !el.firstChild) return;
+  const t = el.firstChild, W = el.clientWidth - 8, H = el.clientHeight - 8; let lo = 16, hi = 220;
+  while (hi - lo > 1) { const m = (lo + hi) / 2; t.style.fontSize = m + 'px'; t.scrollWidth <= W && t.offsetHeight <= H && t.offsetWidth <= W ? lo = m : hi = m; }
+  t.style.fontSize = lo + 'px';
+}
+function big(text, max) { const d = document.createElement('div'); d.textContent = text; $('name').replaceChildren(d); fit(); if (max && parseFloat(d.style.fontSize) > max) d.style.fontSize = max + 'px'; }
+
+/* ---------- beurt ---------- */
+let iv = 0, endAt = 0, lock = 0, beep = 0;
+function show(s) { S.screen = s; $('menu').hidden = s !== 'menu'; $('endS').hidden = s !== 'end'; $('stage').hidden = !/count|play/.test(s);
+  document.body.classList.toggle('nu', /count|play/.test(s)); if (/count|play/.test(s)) layout(); scrollTo(0, 0); }
+function turnStart() {
+  S.log = []; S.cur = ''; S.left = size(); $('btns').style.visibility = $('bar').style.visibility = 'hidden'; $('info').textContent = nm(S.who); show('count');
+  big('Telefoon tegen je voorhoofd!', 64); let n = 4; clearInterval(iv);
+  iv = setInterval(() => { if (--n > 0) { big(String(n)); tone(440, .1); } else { tone(880, .25); playOn(); } }, 1100);
+}
+function playOn() {
+  clearInterval(iv); $('btns').style.visibility = ''; $('bar').style.visibility = timed() ? '' : 'hidden'; beep = 0;
+  show('play'); if (!S.cur) draw(); big(S.cur); endAt = Date.now() + S.left * 1000; tick(); if (timed()) iv = setInterval(tick, 100);
+}
+function tick() {
+  if (!timed()) { $('info').textContent = `Kaartje ${S.log.length + 1} van ${size()}`; return; }
+  S.left = Math.max(0, (endAt - Date.now()) / 1000); const s = Math.ceil(S.left);
+  $('bar').firstChild.style.transform = `scaleX(${S.left / size()})`; $('info').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  if (s <= 5 && s > 0 && s !== beep) { beep = s; tone(600, .08); }
+  if (!S.left) finish();
+}
+function answer(ok) {
+  if (S.screen !== 'play' || Date.now() < lock) return; lock = Date.now() + 450;
+  S.log.push([S.cur, ok]); if (ok) { S.score[S.who]++; tone(660, .1); tone(990, .2, .1); document.body.classList.add('goed'); setTimeout(() => document.body.classList.remove('goed'), 350); } else tone(260, .15);
+  if (!timed() && S.log.length >= size()) return finish(true);
+  draw(); big(S.cur); tick();
+}
+function finish(full) {
+  clearInterval(iv); if (!full && S.cur) S.log.push([S.cur, false]); [784, 659, 523, 784].forEach((f, i) => tone(f, .2, i * .13));
+  S.cur = ''; show('end'); endView();
+}
+function endView() {
+  const n = S.log.filter(x => x[1]).length;
+  $('endT').textContent = `${nm(S.who)}: ${n} geraden`;
+  $('tot').replaceChildren(...[0, 1].map(i => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = S.score[i]; d.append(b, nm(i)); if (i === S.who) d.className = 'nu'; return d; }));
+  $('list').replaceChildren(...S.log.map(([t, ok]) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = ok ? 'Geraden' : 'Niet geraden'; if (ok) s.className = 'ok'; li.append(t, s); return li; }));
+  $('next').textContent = `Nu ${nm(1 - S.who)}`;
+}
+
+/* ---------- menu ---------- */
+function menu() {
+  $('cats').innerHTML = CATS.map(k => `<label><input type="checkbox" id="c-${k}" value="${k}"${S.cats.includes(k) ? ' checked' : ''}><span>${k}</span></label>`).join('');
+  $('turns').innerHTML = TURNS.map(([v, t]) => `<label><input type="radio" name="turn" id="${v}" value="${v}"${S.turn === v ? ' checked' : ''}><span>${t}</span></label>`).join('');
+  [0, 1].forEach(i => { $('n' + i).value = S.names[i]; $('n' + i).placeholder = `Speler ${i + 1}`; }); $('mine').value = S.mine;
+}
+$('opt').addEventListener('input', e => {
+  const t = e.target; $('err').hidden = true;
+  if (t.type === 'checkbox') S.cats = CATS.filter(k => $('c-' + k).checked); else if (t.name === 'turn') S.turn = t.value;
+  else if (t.id === 'mine') { const was = S.mine.trim(); S.mine = t.value; if (!was && S.mine.trim() && !S.cats.includes('Eigen')) { S.cats.push('Eigen'); $('c-Eigen').checked = true; } }
+  else S.names[+t.id[1]] = t.value;
+  save();
+});
+$('opt').addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur();
+  if (!deck().length) { $('err').textContent = S.cats.length ? 'Typ eerst een paar eigen kaartjes.' : 'Kies minstens één soort kaartjes.'; $('err').hidden = false; return; }
+  tone(520, .1); S.score = [0, 0]; S.who = 0; turnStart(); });
+$('yes').onclick = () => answer(true); $('no').onclick = () => answer(false);
+$('stop').onclick = () => { clearInterval(iv); if (S.screen === 'play') finish(); else show('menu'); };
+$('next').onclick = () => { tone(520, .1); S.who = 1 - S.who; turnStart(); };
+$('toMenu').onclick = () => show('menu');
+let hidAt = 0;
+document.addEventListener('visibilitychange', () => { if (S.screen !== 'play' || !timed()) return; if (document.hidden) { hidAt = Date.now(); clearInterval(iv); } else if (hidAt) { endAt += Date.now() - hidAt; hidAt = 0; clearInterval(iv); iv = setInterval(tick, 100); } });
+addEventListener('resize', () => { if (!$('stage').hidden) layout(); });
+document.fonts?.ready.then(() => fit());
+
+function start(d) { if (d.S) S = {...S, ...d.S}; menu(); if (S.screen === 'play') playOn(); else if (S.screen === 'count') turnStart(); else { show(S.screen); if (S.screen === 'end') endView(); } }
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({S}));
+if (hot?.ready) hot.ready(d => start(d ?? {})); else start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
