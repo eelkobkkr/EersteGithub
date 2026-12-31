@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Pingpong voor twee</title>
+<meta name="claude:search" content="Een pingpongspel voor twee spelers op één telefoon, die je plat tussen elkaar in legt. Ieder sleept een vrolijk bat met een gezichtje, rood of geel, over een blauwe tafel. Je kiest snelheid, batgrootte per speler en het aantal punten, of speelt alleen tegen de telefoon. Ook wel: tafeltennis, ping pong, Pong.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Lilita+One&display=swap">
+<style>
+:root{--floor:#e9b56b;--table:#1d58c9;--ink:#14213f;--red:#e2322b;--yellow:#ffd22e;--card:#fffaf0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:light;background:var(--floor);color:var(--ink);font:600 16px/1.3 "Baloo 2",ui-rounded,system-ui,sans-serif;position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+h1,.big{font:400 48px/1.05 "Lilita One","Baloo 2",ui-rounded,system-ui,sans-serif;margin:0}
+button{font:400 22px/1 "Lilita One","Baloo 2",ui-rounded,system-ui,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:16px;min-height:52px;padding:0 24px;box-shadow:0 4px 0 #0003;touch-action:manipulation;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #9d1a15}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#menu{position:absolute;inset:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center}
+#menu h1{color:#fff;padding-top:max(16px,4vh);text-align:center}
+#menu form{margin-top:auto;width:100%;max-width:460px;background:var(--card);border-radius:26px 26px 0 0;padding:16px 16px 20px;display:grid;gap:8px}
+#menu p{margin:0 0 4px;text-align:center}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center}
+legend{float:left;padding:0}
+.seg{display:flex;background:#eadfc8;border-radius:14px;padding:3px}
+.seg label{flex:1 1 0;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;height:42px;border-radius:11px;font-size:15px;white-space:nowrap}
+.seg :checked+span{background:var(--ink);color:#fff}
+#rood :checked+span{background:var(--red)}
+#geel :checked+span{background:var(--yellow);color:var(--ink)}
+.seg :focus-visible+span{outline:3px solid var(--ink);outline-offset:1px}
+#menu .go{margin-top:6px;width:100%}
+#stop{position:absolute;top:50%;right:6px;width:44px;height:44px;min-height:0;margin-top:-22px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 0 #0003}
+#stop i{width:14px;height:16px;border:solid var(--ink);border-width:0 5px}
+.over{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;align-items:center;color:#fff;text-align:center;background:#0b2a6b99}
+.over .big{align-self:start;padding-top:28px}.over .far{align-self:end;transform:rotate(180deg)}
+.over small{display:block;font:600 19px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:0 16px}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="Pingpongtafel met een rood en een geel bat"></canvas>
+
+<div id="menu">
+  <h1>Pingpong</h1>
+  <form id="opt">
+    <p>Leg de telefoon plat tussen jullie in</p>
+    <fieldset><legend>Spelers</legend><div class="seg" data-n="mode" data-o="twee:Met z’n tweeën,solo:Tegen telefoon"></div></fieldset>
+    <fieldset><legend>Snelheid</legend><div class="seg" data-n="speed" data-o="0:Rustig,1:Gewoon,2:Snel"></div></fieldset>
+    <fieldset id="rood"><legend>Rood bat</legend><div class="seg" data-n="red" data-o="0:Klein,1:Gewoon,2:Groot"></div></fieldset>
+    <fieldset id="geel"><legend>Geel bat</legend><div class="seg" data-n="yel" data-o="0:Klein,1:Gewoon,2:Groot"></div></fieldset>
+    <fieldset><legend>Spelen tot</legend><div class="seg" data-n="goal" data-o="5:5,11:11,21:21"></div></fieldset>
+    <button class="go" id="play">Spelen</button>
+  </form>
+</div>
+
+<button id="stop" aria-label="Pauze" hidden><i></i></button>
+
+<div class="over" id="pause" hidden>
+  <div class="big far">Pauze</div>
+  <div class="row"><button class="go" id="resume">Verder</button><button id="quit">Stoppen</button></div>
+  <div class="big">Pauze</div>
+</div>
+
+<div class="over" id="win" hidden>
+  <div class="big far" id="w0"></div>
+  <div class="row"><button class="go" id="again">Nog een keer</button><button id="home">Menu</button></div>
+  <div class="big" id="w1"></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id), cv = $('cv'), c = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ---------- instellingen ---------- */
+const KEY = 'pingpong-opt';
+let opt = {mode: 'twee', speed: '0', red: '1', yel: '1', goal: '11'};
+try { opt = {...opt, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch {}
+const drawOpts = () => document.querySelectorAll('.seg').forEach(s => {
+  const n = s.dataset.n;
+  s.innerHTML = s.dataset.o.split(',').map(o => { const [v, t] = o.split(':');
+    return `<label><input type="radio" id="${n}-${v}" name="${n}" value="${v}"${opt[n] === v ? ' checked' : ''}><span>${t}</span></label>`; }).join('');
+});
+$('opt').addEventListener('change', e => { opt[e.target.name] = e.target.value; sizes(); try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch {} });
+
+/* ---------- toestand; maten in eenheden, tafel is 100 breed en L lang ---------- */
+const BR = 3.6, SPEED = [78, 108, 142], SIZE = [10, 13, 17.5];
+let W = 0, H = 0, dpr = 1, u = 1, ox = 0, oy = 0, L = 170, bg = null;
+const bat = far => ({far, x: 50, y: 0, tx: 50, ty: 0, px: 50, py: 0, vx: 0, vy: 0, R: 13, mood: 0, moodT: 0, ready: false, squash: 0});
+// speler 0 = geel, bovenkant; speler 1 = rood, onderkant
+const G = {state: 'menu', bats: [bat(true), bat(false)], score: [0, 0], first: 1, server: 1, t: 0, rally: 0, best: 0, speed: 78,
+  ball: {x: 50, y: 85, vx: 0, vy: 0, z: 0, from: 0, land: 0, bounced: false}, trail: [], bits: [], aim: 0};
+const B = G.ball;
+function sizes() { G.bats[0].R = SIZE[opt.yel]; G.bats[1].R = SIZE[opt.red]; }
+function home() { G.bats.forEach(b => { b.tx = b.x = 50; b.ty = b.y = b.far ? L * .13 : L * .87; }); }
+
+function home2() { G.bats.forEach(b => { b.tx = 50; b.ty = b.far ? L * .1 : L * .9; }); }
+
+function resize() {
+  const old = L; W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 3);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const em = Math.max(30, H * .06), tw = Math.min(W - 20, (H - 2 * em) * .7);
+  u = tw / 100; ox = (W - tw) / 2; oy = em; L = (H - 2 * em) / u;
+  const k = L / old; B.y *= k; B.from *= k; B.land *= k;
+  G.bats.forEach(b => { b.y *= k; b.ty *= k; }); paintTable();
+}
+
+/* ---------- geluid ---------- */
+let ac;
+function audio() { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
+function tone(f, d = .07, v = .25, type = 'triangle', at = 0, to = f * .6) {
+  if (!ac || ac.state !== 'running') return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+}
+
+/* ---------- spelverloop ---------- */
+function show(s) {
+  G.state = s;
+  $('menu').hidden = s !== 'menu'; $('pause').hidden = s !== 'pause'; $('win').hidden = s !== 'win';
+  $('stop').hidden = s === 'menu' || s === 'pause' || s === 'win';
+}
+function begin() {
+  G.score = [0, 0]; G.rally = G.best = 0; G.first = Math.random() < .5 ? 0 : 1; G.bits = [];
+  touch.clear(); sizes(); home(); G.bats.forEach(b => { b.ready = false; b.moodT = 0; }); ready();
+}
+function ready() { G.bats[0].ready = opt.mode === 'solo'; G.bats[1].ready = false; nextServe(); show('ready'); }
+function nextServe() {
+  const [a, b] = G.score, n = a + b, g = +opt.goal;
+  const turn = a >= g - 1 && b >= g - 1 ? n : Math.floor(n / 2);
+  G.server = (G.first + turn) % 2; G.t = 1.3; G.rally = 0; G.trail = []; G.speed = SPEED[opt.speed]; B.vx = B.vy = 0; B.z = 0;
+  G.state = 'serve';
+}
+function holdBall() { const b = G.bats[G.server], d = b.far ? 1 : -1; B.x = b.x; B.y = b.y + d * (b.R + BR + 1); }
+function hit(b) {
+  const d = b.far ? 1 : -1, off = clamp((B.x - b.x) / (b.R + BR), -1, 1);
+  const ang = clamp(off * .85 + clamp(b.vx / 400, -.35, .35) + rnd(-.05, .05), -.95, .95);
+  G.rally++; G.best = Math.max(G.best, G.rally);
+  const smash = clamp(b.vy * d / 500, 0, .3), s = Math.min(G.speed * (1 + G.rally * .025), G.speed * 1.8) * (1 + smash);
+  B.vx = Math.sin(ang) * s; B.vy = Math.cos(ang) * s * d;
+  B.from = B.y; B.land = L / 2 + d * L * .27; B.bounced = false;
+  b.squash = 1; G.aim = rnd(-1, 1) * (1 + G.rally * .04); // hoe langer de rally, hoe vaker de telefoon mist
+  tone(smash > .12 ? 760 : 620, .08, .35);
+}
+function point(p) {
+  G.score[p]++; const a = G.score[p], b = G.score[1 - p];
+  G.bats[p].mood = 1; G.bats[1 - p].mood = -1; G.bats.forEach(x => x.moodT = 1.4);
+  tone(520, .12, .2, 'sine', 0, 540); tone(780, .2, .2, 'sine', .12, 800);
+  if (a >= +opt.goal && a - b >= 2) return finish(p);
+  G.state = 'point'; G.t = 1.1;
+}
+function finish(p) {
+  const solo = opt.mode === 'solo', r = `<small>Langste rally: ${G.best} ${G.best === 1 ? 'slag' : 'slagen'}</small>`;
+  [0, 1].forEach(i => { $('w' + i).innerHTML = `${i === p ? 'Gewonnen!' : 'Bijna!'}<br>${G.score[i]} – ${G.score[1 - i]}${r}`; });
+  $('w0').hidden = false; if (solo) $('w0').innerHTML = '';
+  G.bats.forEach(x => x.moodT = 1e9);
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, .2, 'triangle', .3 + i * .14, f));
+  if (!calm) for (let i = 0; i < 90; i++) G.bits.push({x: rnd(0, 100), y: L / 2, vx: rnd(-45, 45), vy: rnd(-110, 110), a: rnd(0, 6), s: rnd(1.4, 3), c: ['#e2322b', '#ffd22e', '#fff', '#7fd3ff'][i % 4]});
+  touch.clear(); home2(); show('win');
+}
+
+/* ---------- vingers: iedere vinger hoort bij de helft waar hij begon ---------- */
+const touch = new Map();
+function aimBat(p, e) {
+  const b = G.bats[p], x = (e.clientX - ox) / u, y = (e.clientY - oy) / u, d = b.far ? 1 : -1;
+  b.tx = clamp(x, b.R * .5, 100 - b.R * .5);
+  const lift = b.R * 1.25, yy = y + d * lift; // blad ligt vóór je vinger, steel eronder
+  b.ty = b.far ? clamp(yy, 2, L / 2 - b.R - 2) : clamp(yy, L / 2 + b.R + 2, L - 2);
+}
+cv.addEventListener('pointerdown', e => {
+  if (!/ready|serve|play|point/.test(G.state)) return;
+  let p = e.clientY < H / 2 ? 0 : 1; if (opt.mode === 'solo') p = 1;
+  for (const [k, v] of touch) if (v === p) touch.delete(k);
+  touch.set(e.pointerId, p); G.bats[p].ready = true; try { cv.setPointerCapture(e.pointerId); } catch {}
+  aimBat(p, e);
+});
+cv.addEventListener('pointermove', e => { if (touch.has(e.pointerId)) aimBat(touch.get(e.pointerId), e); });
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => touch.delete(e.pointerId));
+for (const n of ['touchstart', 'touchmove']) cv.addEventListener(n, e => e.preventDefault(), {passive: false});
+for (const n of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(n, e => e.preventDefault());
+
+function robot(dt) {
+  const b = G.bats[0]; let x = 50, y = L * .13;
+  if (B.vy < 0 && G.state === 'play') {
+    const t = (y - B.y) / B.vy; let p = B.x + B.vx * Math.max(t, 0);
+    const lo = BR, w = 100 - 2 * BR; p = Math.abs(((p - lo) % (2 * w) + 2 * w) % (2 * w)); if (p > w) p = 2 * w - p;
+    x = p + lo + G.aim * b.R * 1.15;
+  } else if (G.state === 'serve' && G.server === 0) x = 50 + clamp(G.aim, -1, 1) * 30;
+  const m = [62, 88, 120][opt.speed] * dt;
+  b.tx += clamp(clamp(x, b.R * .5, 100 - b.R * .5) - b.tx, -m, m); b.ty = y;
+}
+
+function step(dt) {
+  if (opt.mode === 'solo' && /serve|play|point/.test(G.state)) robot(dt);
+  for (const b of G.bats) {
+    b.px = b.x; b.py = b.y; const k = 1 - Math.exp(-dt * 38);
+    b.x += (b.tx - b.x) * k; b.y += (b.ty - b.y) * k;
+    b.vx = b.vx * .7 + (b.x - b.px) / dt * .3; b.vy = b.vy * .7 + (b.y - b.py) / dt * .3;
+    b.squash = Math.max(0, b.squash - dt * 6); b.moodT = Math.max(0, b.moodT - dt);
+  }
+  for (const p of G.bits) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy *= .985; p.a += dt * 4; }
+  if (G.state === 'ready') { holdBall(); if (G.bats[0].ready && G.bats[1].ready) { G.state = 'serve'; G.t = 1.3; } }
+  else if (G.state === 'serve') { holdBall(); if ((G.t -= dt) <= 0) { G.state = 'play'; hit(G.bats[G.server]); G.rally = 0; } }
+  else if (G.state === 'point') { move(dt); if ((G.t -= dt) <= 0) nextServe(); }
+  else if (G.state === 'play') {
+    for (let i = 1; i <= 5 && G.state === 'play'; i++) {
+      move(dt / 5);
+      const b = G.bats[B.vy < 0 ? 0 : 1], f = i / 5, x = b.px + (b.x - b.px) * f, y = b.py + (b.y - b.py) * f;
+      if (Math.hypot(B.x - x, B.y - y) < b.R + BR) hit(b);
+      else if (B.y < -9) point(1); else if (B.y > L + 9) point(0);
+    }
+    G.trail.push([B.x, B.y - B.z * .55]); if (G.trail.length > 9) G.trail.shift();
+  }
+}
+function move(dt) {
+  B.x += B.vx * dt; B.y += B.vy * dt;
+  if (B.x < BR && B.vx < 0 || B.x > 100 - BR && B.vx > 0) { B.vx *= -1; if (G.state === 'play') tone(330, .05, .15); }
+  const p = (B.y - B.from) / (B.land - B.from);
+  if (p < 1) B.z = 4 * 9 * p * (1 - p) + 3 * (1 - p);
+  else { if (!B.bounced) { B.bounced = true; if (G.state === 'play') tone(1050, .05, .2); }
+    const q = Math.min(1, Math.abs(B.y - B.land) / (L * .4)); B.z = 4 * 6 * q * (1 - q); }
+}
+
+/* ---------- tekenen ---------- */
+function rr(k, x, y, w, h, r) { k.beginPath(); k.roundRect(x, y, w, h, r); }
+function paintTable() {
+  bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
+  const k = bg.getContext('2d'); k.scale(dpr, dpr);
+  k.fillStyle = '#e9b56b'; k.fillRect(0, 0, W, H);
+  for (let x = 0, i = 0; x < W; x += 26, i++) { // parketvloer
+    k.fillStyle = i % 3 ? '#e3ab5e' : '#efbf7b'; if (i % 2) k.fillRect(x, 0, 26, H);
+    k.fillStyle = '#c98f46'; k.fillRect(x, 0, 1, H);
+    for (let y = (i * 97) % 170; y < H; y += 170) k.fillRect(x, y, 26, 1);
+  }
+  k.translate(ox, oy); k.scale(u, u);
+  k.fillStyle = '#7a4a1b55'; rr(k, 1.5, 3, 101, L + 2, 3); k.fill();
+  k.fillStyle = '#123a8c'; rr(k, -1, -1, 102, L + 3.4, 2.5); k.fill();
+  const g = k.createLinearGradient(0, 0, 100, L); g.addColorStop(0, '#2f73e6'); g.addColorStop(1, '#184bb2');
+  k.fillStyle = g; rr(k, -1, -1, 102, L + 2, 2.5); k.fill();
+  k.strokeStyle = '#fff'; k.lineWidth = 1.3; rr(k, .4, .4, 99.2, L - .8, 1.4); k.stroke();
+  k.fillStyle = '#ffffff66'; k.fillRect(49.75, 1, .5, L - 2);
+}
+function net() {
+  const y = L / 2; c.fillStyle = '#0a2a6a55'; c.fillRect(-1, y + 1, 104, 4);
+  c.fillStyle = '#0f2f73'; c.fillRect(-2, y - 1.6, 104, 3.2);
+  c.fillStyle = '#ffffff55'; for (let x = -1; x < 102; x += 2.4) c.fillRect(x, y - 1.4, .4, 2.8);
+  c.fillStyle = '#fff'; c.fillRect(-2, y - 2, 104, 1);
+  c.fillStyle = '#14213f'; for (const x of [-3, 101]) { rr(c, x, y - 2.6, 2, 5.2, .8); c.fill(); }
+}
+function racket(b, col, dark, lite, x = b.x, y = b.y, rot = 0, R = b.R) {
+  const lean = clamp(b.vx / 500, -.22, .22) * (b.far ? -1 : 1), a = (b.far ? Math.PI : 0) + lean + rot;
+  const shape = () => { rr(c, -R * .2, R * .7, R * .4, R * 1.15, R * .14); c.fill(); c.beginPath(); c.ellipse(0, 0, R * .96, R, 0, 0, 7); c.fill(); };
+  c.save(); c.translate(x + 1.4, y + 2.4); c.rotate(a); c.fillStyle = '#0a225a55'; shape(); c.restore();
+  c.save(); c.translate(x, y); c.rotate(a); const s = 1 + b.squash * .1; c.scale(s, 2 - s);
+  c.fillStyle = '#8d5426'; rr(c, -R * .2, R * .7, R * .4, R * 1.15, R * .14); c.fill();
+  c.fillStyle = '#d79a58'; rr(c, -R * .2, R * .7, R * .27, R * 1.15, R * .12); c.fill();
+  c.fillStyle = '#c98a48'; c.beginPath(); c.ellipse(0, 0, R * .96, R, 0, 0, 7); c.fill();
+  c.save(); c.beginPath(); c.ellipse(0, 0, R * .89, R * .93, 0, 0, 7); c.clip();
+  c.fillStyle = dark; c.fillRect(-R, -R, 2 * R, 2 * R);
+  c.fillStyle = col; c.beginPath(); c.ellipse(-R * .07, -R * .09, R * .89, R * .93, 0, 0, 7); c.fill();
+  c.fillStyle = '#d79a58'; c.beginPath(); c.moveTo(-R, R * 1.1); c.quadraticCurveTo(0, R * .38, R, R * 1.1); c.fill();
+  c.strokeStyle = lite; c.lineWidth = R * .08; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, R * .76, 3.5, 4.4); c.stroke(); c.restore();
+  // gezichtje kijkt naar de bal
+  const w = Math.atan2(B.y - y, B.x - x) - a, lx = Math.cos(w) * R * .07, ly = Math.sin(w) * R * .07, m = b.moodT > 0 ? b.mood : 0;
+  for (const e of [-.3, .3]) {
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(e * R, -R * .16, R * .19, R * .23, 0, 0, 7); c.fill();
+    c.fillStyle = '#14213f'; c.beginPath(); c.arc(e * R + lx, -R * .16 + ly, R * .105, 0, 7); c.fill();
+  }
+  c.strokeStyle = c.fillStyle = '#14213f'; c.lineWidth = R * .075; c.beginPath();
+  if (m > 0) { c.arc(0, R * .2, R * .27, 0, Math.PI); c.closePath(); c.fill(); }
+  else if (m < 0) { c.ellipse(0, R * .33, R * .1, R * .13, 0, 0, 7); c.fill(); }
+  else { c.arc(0, R * .13, R * .24, .5, Math.PI - .5); c.stroke(); }
+  c.restore();
+}
+function ballAt(x, y, z, r = BR) {
+  c.fillStyle = '#0a225a66'; c.beginPath(); c.ellipse(x + 1 + z * .35, y + 1.6 + z * .35, r, r * .92, 0, 0, 7); c.fill();
+  const s = r * (1 + z * .035), yy = y - z * .55;
+  c.fillStyle = '#d9dcea'; c.beginPath(); c.arc(x, yy, s, 0, 7); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(x - s * .12, yy - s * .14, s * .84, 0, 7); c.fill();
+}
+function side(far, fn) { c.save(); c.translate(50, far ? L * .25 : L * .75); if (far) c.rotate(Math.PI); fn(); c.restore(); }
+function text(t, y, size, fill) { c.font = `${size}px "Lilita One","Baloo 2",system-ui,sans-serif`; c.fillStyle = fill; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 0, y); }
+const RED = ['#e2322b', '#a81b16', '#ff8f86'], YEL = ['#ffd22e', '#dc9f0c', '#fff3b8'];
+function draw() {
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0);
+  c.setTransform(dpr * u, 0, 0, dpr * u, ox * dpr, oy * dpr);
+  if (G.state === 'menu') { c.fillStyle = '#1d58c9'; c.fillRect(-ox / u, -oy / u, W / u, H / u); // affiche boven het menu
+    const top = $('opt').getBoundingClientRect().top, t0 = $('menu').querySelector('h1').getBoundingClientRect().bottom;
+    const h = (top - t0) / u, y = (t0 - oy) / u + h * .42, R = Math.min(21, h * .27);
+    if (R > 5) { B.x = 50; B.y = y - R * .5; racket(G.bats[1], ...YEL, 50 + R * 1.15, y + R * .1, .5, R); racket(G.bats[1], ...RED, 50 - R * 1.15, y + R * .1, -.5, R); ballAt(50, y - R * .75, 3, R * .27); }
+    return;
+  }
+  if (G.state !== 'win') for (const i of [0, 1]) side(!i, () => {
+    text(G.score[i], 0, 44, '#ffffff38');
+    if (i === 1 || opt.mode !== 'solo') { if (G.state === 'ready' && !G.bats[i].ready) text('Sleep je bat', -L * .14, 9, '#fff'); }
+    if (G.rally >= 5 && G.state === 'play') text(`Rally ${G.rally}`, -L * .17, 7, '#ffffffb0');
+  });
+  G.trail.forEach(([x, y], i) => { c.fillStyle = `rgba(255,255,255,${i * .025})`; c.beginPath(); c.arc(x, y, BR * (.4 + i * .06), 0, 7); c.fill(); });
+  net();
+  racket(G.bats[0], ...YEL); racket(G.bats[1], ...RED);
+  if (G.state !== 'win') ballAt(B.x, B.y, B.z);
+  if (G.state === 'serve') { c.strokeStyle = '#fff'; c.lineWidth = 1; c.lineCap = 'round'; c.beginPath(); c.arc(B.x, B.y, BR + 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(G.t / 1.3, 0, 1)); c.stroke(); }
+  for (const p of G.bits) { c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(1, Math.cos(p.a * 1.7)); c.fillStyle = p.c; c.fillRect(-p.s / 2, -p.s, p.s, p.s * 2); c.restore(); }
+}
+
+let last = 0;
+function frame(now) { const dt = clamp((now - last) / 1000, .001, .034); last = now; if (G.state !== 'pause' && G.state !== 'menu') step(dt); draw(); requestAnimationFrame(frame); }
+
+/* ---------- knoppen ---------- */
+let before = 'serve';
+function pause() { if (!/ready|serve|play|point/.test(G.state)) return; before = G.state; touch.clear(); show('pause'); }
+$('opt').addEventListener('submit', e => { e.preventDefault(); audio(); begin(); });
+$('stop').onclick = pause;
+$('resume').onclick = () => { audio(); if (before === 'point') { nextServe(); show('serve'); } else if (before === 'ready') show('ready'); else { nextServe(); show('serve'); } };
+$('quit').onclick = $('home').onclick = () => { G.bits = []; G.bats.forEach(b => b.moodT = 0); show('menu'); };
+$('again').onclick = () => { audio(); begin(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('resize', resize);
+
+function start(d) {
+  if (d.opt) opt = {...opt, ...d.opt};
+  drawOpts(); resize(); sizes(); home();
+  if (d.score) { G.score = d.score; G.best = d.best; G.first = d.first; nextServe(); before = 'serve'; show('pause'); } else show('menu');
+  requestAnimationFrame(frame);
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({opt, ...(/menu|win/.test(G.state) ? {} : {score: G.score, best: G.best, first: G.first})}));
+if (hot?.ready) hot.ready(d => start(d ?? {})); else start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
