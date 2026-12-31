@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Galgje op ruitjespapier</title>
+<meta name="claude:search" content="Het woordspel galgje in het Nederlands, getekend met blauwe pen op ruitjespapier. Je raadt een woord letter voor letter; bij elke fout komt er een lijn bij de tekening. De telefoon kiest een woord uit een onderwerp, of de één typt een geheim woord en geeft de telefoon door. Ook wel: hangman, woordraadspel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap">
+<style>
+:root{--paper:#fff;--grid:#cfe3f7;--pen:#1b3fae;--ink:#17254f;--red:#d8232f;--mark:#ffe45c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{color-scheme:light;color:var(--ink);font:19px/1.3 "Patrick Hand","Comic Sans MS",ui-rounded,system-ui,sans-serif;background:linear-gradient(90deg,transparent 21px,#f0808a 21px 22.5px,transparent 22.5px),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--paper);overflow-x:clip;touch-action:manipulation}
+[hidden]{display:none!important}
+h1,h2,.pen{font-family:"Gochi Hand","Patrick Hand","Comic Sans MS",cursive;font-weight:400;margin:0;line-height:1.05;color:var(--pen)}
+h1{font-size:52px}h2{font-size:38px}
+main{min-height:100%;max-width:520px;margin:auto;padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+#game{height:100%;min-height:500px}
+svg{display:block;fill:none;stroke:var(--pen);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+#menu,#own{justify-content:space-between}
+#menu header{display:flex;flex-direction:column;align-items:center;flex:1 1 auto;justify-content:center}
+#menu{height:100%;min-height:500px}#menu header{min-height:0}#menu svg{flex:1 1 0;min-height:0;width:100%;max-height:300px}
+form,.panel{display:grid;gap:12px}
+button{font:inherit;font-size:22px;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:14px 18px 13px 19px;min-height:52px;padding:4px 18px;cursor:pointer}
+button:active{transform:translateY(2px)}
+.go{background:var(--pen);border-color:var(--pen);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+fieldset{border:0;margin:0;padding:0}legend{padding:0 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chips span{display:grid;place-items:center;height:44px;padding:0 14px;background:#fff;border:2px solid #9db4d8;border-radius:13px 16px 12px 17px}
+.chips :checked+span{background:var(--mark);border-color:var(--ink)}
+.chips :focus-visible+span{outline:3px solid var(--red)}
+#own label{display:grid;gap:4px}
+#own input{font:inherit;font-size:26px;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:14px;height:56px;padding:0 14px;width:100%}
+#err{color:var(--red);margin:0;min-height:1.3em}
+#own p{margin:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar button{min-height:44px;font-size:18px;padding:2px 14px}
+#pic{flex:1 1 0;min-height:90px;position:relative}
+#pic svg{position:absolute;inset:0;height:100%;width:100%}
+#left{text-align:center;margin:0}
+#word,#keys,#end,#left,.bar{flex:none}
+#word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;min-height:50px}
+#word div{display:flex;gap:4px}
+#word i{font-style:normal;width:var(--c);height:calc(var(--c)*1.25);font-size:calc(var(--c)*1.12);line-height:calc(var(--c)*1.25);text-align:center;border-bottom:3px solid var(--ink)}
+#word .vast{border-color:transparent;width:calc(var(--c)*.5)}
+#word .mis{color:var(--red)}
+#keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-height:194px}
+#keys button{min-height:44px;padding:0;font-size:25px;border-width:2px;border-color:#9db4d8;border-radius:11px 13px 10px 14px}
+#keys .ja{background:var(--mark);border-color:var(--ink)}
+#keys .nee{color:#7f8aa8;background:linear-gradient(to top right,transparent calc(50% - 1.5px),var(--red) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px)) #fff}
+#keys #help{grid-column:span 2;font-size:19px;border-color:var(--ink)}
+#keys #help:disabled{opacity:.4}
+#end{min-height:194px;align-content:center;text-align:center}
+#end .bar{justify-content:center}#end .bar button{min-height:52px;font-size:21px}
+#end p{margin:0}
+.lijn{stroke-dasharray:1;stroke-dashoffset:0;animation:teken .45s ease-out}
+@keyframes teken{from{stroke-dashoffset:1}}
+#blij{animation:hup .5s ease-in-out infinite alternate}
+@keyframes hup{to{transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.lijn,#blij{animation:none}}
+</style>
+</head>
+<body>
+<main id="menu">
+  <header><h1>Galgje</h1><svg id="art" viewBox="0 0 240 220" role="img" aria-label="Tekening van een galg met een poppetje"></svg></header>
+  <form id="opt">
+    <fieldset><legend>Onderwerp</legend><div class="chips" id="cats"></div></fieldset>
+    <fieldset><legend>Woorden</legend><div class="chips" id="lens"></div></fieldset>
+    <button class="go" id="play">Telefoon kiest een woord</button>
+    <button type="button" id="toOwn">Zelf een woord bedenken</button>
+  </form>
+</main>
+
+<main id="own" hidden>
+  <div class="bar"><button type="button" id="ownBack">Terug</button></div>
+  <form id="ownForm">
+    <h2>Bedenk een geheim woord</h2>
+    <p>De ander kijkt even weg. Geef daarna de telefoon door.</p>
+    <label>Geheim woord<input id="secret" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
+    <label>Tip voor de ander (mag leeg blijven)<input id="tip" maxlength="40" autocomplete="off"></label>
+    <p id="err" role="alert"></p>
+    <button class="go" id="ownGo">Klaar, raden maar</button>
+  </form>
+  <div></div>
+</main>
+
+<main id="game" hidden>
+  <div class="bar"><button type="button" id="back">Menu</button><span id="score"></span></div>
+  <div id="pic"><svg id="draw" viewBox="0 0 240 220" role="img" aria-label="De tekening tot nu toe"></svg></div>
+  <p id="left" aria-live="polite"></p>
+  <div id="word"></div>
+  <div id="keys"></div>
+  <div class="panel" id="end" hidden><h2 id="endT"></h2><p id="endP"></p><div class="bar"><button class="go" id="next">Volgend woord</button><button type="button" id="endMenu">Menu</button></div></div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const WORDS = {
+  Dieren: 'hond,kat,paard,konijn,olifant,giraffe,krokodil,vlinder,schildpad,eekhoorn,pinguïn,dolfijn,egel,uil,kikker,leeuw,tijger,zebra,aap,cavia,hamster,papegaai,nijlpaard,slak,spin,lieveheersbeestje,octopus,walvis,ijsbeer,eend',
+  Eten: 'appel,banaan,aardbei,pannenkoek,friet,kaas,brood,hagelslag,stroopwafel,poffertjes,tomaat,komkommer,wortel,druif,chocolade,spaghetti,pizza,ijsje,soep,watermeloen,oliebol,pindakaas,koekje,taart,citroen,drop,boterham,popcorn,yoghurt,ei',
+  Huis: 'stoel,tafel,bank,lamp,koelkast,badkamer,trap,deur,raam,kussen,deken,wekker,televisie,spiegel,sleutel,zolder,keuken,tandenborstel,stofzuiger,kast,bord,lepel,handdoek,gordijn,wasmachine,bed,vork,douche',
+  School: 'potlood,schrift,juf,meester,rugzak,gum,liniaal,krijtbord,schoolplein,vakantie,rekenen,letter,boek,schaar,lijm,klas,pauze,gymzaal,spreekbeurt,broodtrommel,verfkwast,tekening,wereldkaart,bibliotheek,pen,puntenslijper',
+  Buiten: 'boom,bloem,regenboog,strand,wolk,zon,maan,sneeuwpop,fiets,trein,vliegtuig,schommel,glijbaan,zandkasteel,bos,berg,rivier,onweer,paraplu,molen,brug,herfst,trampoline,paddenstoel,zwembad,tent,kampvuur,eiland',
+  Fantasie: 'draak,ridder,prinses,kasteel,heks,tovenaar,eenhoorn,zeemeermin,piraat,schatkist,spook,robot,reus,kabouter,ruimteschip,toverstaf,elfje,superheld,monster,kroon,zwaard,vampier,sinterklaas,sprookje,trol,koning'
+};
+for (const k in WORDS) WORDS[k] = WORDS[k].split(',');
+const LENS = [['kort', 'Kort'], ['lang', 'Lang'], ['mix', 'Door elkaar']], MAX = 10, KEY = 'galgje-opt';
+let S = {screen: 'menu', cat: 'Alles', len: 'mix', word: '', tip: '', used: [], extra: 0, own: false, score: [0, 0], counted: false};
+try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o.cat === 'Alles' || WORDS[o.cat]) S.cat = o.cat; if (LENS.some(l => l[0] === o.len)) S.len = o.len; } catch {}
+
+/* ---------- hulpjes ---------- */
+const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+const letters = () => [...new Set(flat(S.word).replace(/[^A-Z]/g, ''))];
+const wrong = () => S.used.filter(l => !letters().includes(l)).length + S.extra;
+const missing = () => letters().filter(l => !S.used.includes(l));
+const done = () => !S.word ? '' : !missing().length ? 'win' : wrong() >= MAX ? 'lose' : '';
+let ac;
+function tone(f, d = .12, at = 0, v = .18) {
+  try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); } catch {}
+}
+
+/* ---------- tekening: tien lijnen, elke fout één ---------- */
+const P = d => `<path pathLength="1" class="lijn" d="${d}"/>`;
+const eyes = '<path d="M150 71v3M163 71v3" stroke-width="5"/>';
+const STEPS = [
+  P('M22 206Q70 202 118 206T218 204'), P('M62 204Q59 110 62 17'), P('M50 20Q110 15 170 19'), P('M63 60Q82 42 102 20'),
+  P('M156 19Q158 35 156 50'), P('M157 50C143 50 135 60 136 72S146 94 157 94 179 85 178 71 170 50 157 50'), P('M157 95Q155 120 157 145'),
+  P('M156 108Q143 116 131 130') + P('M157 108Q170 115 183 129'), P('M157 145Q149 163 139 181'), P('M157 145Q166 163 176 180')
+];
+const oops = '<path d="M147 68l6 6M153 68l-6 6M161 68l6 6M167 68l-6 6M150 85q7-6 14 0" stroke-width="3"/>';
+const smile = '<path d="M149 80q8 8 16 0" stroke-width="3"/>';
+const HAPPY = `<path d="M22 206Q70 202 118 206T218 204"/><g id="blij"><path d="M120 62C106 62 98 72 99 84S109 106 120 106 142 97 141 83 133 62 120 62M120 107Q118 130 120 154M119 122Q104 112 92 94M121 122Q136 112 149 94M120 154Q111 172 102 192M120 154Q130 172 139 192"/><path d="M113 80v3M127 80v3" stroke-width="5"/><path d="M110 89q10 12 20 0z" fill="#d8232f" stroke-width="3"/></g><path stroke="#d8232f" stroke-width="3" d="M40 60l10 10M36 90h13M66 38l4 13M200 60l-10 10M204 90h-13M174 38l-4 13"/>`;
+let drawn = -1;
+function picture() {
+  const st = done(), n = Math.min(wrong(), MAX), el = $('draw');
+  if (st === 'win') { el.innerHTML = HAPPY; drawn = -1; return; }
+  if (n < drawn || drawn < 0) { el.innerHTML = ''; drawn = 0; }
+  while (drawn < n) { el.insertAdjacentHTML('beforeend', STEPS[drawn++]); if (drawn === 6 && n < MAX) el.insertAdjacentHTML('beforeend', `<g id="gezicht">${eyes}</g>`); }
+  if (st === 'lose') { $('gezicht')?.remove(); el.insertAdjacentHTML('beforeend', oops); }
+}
+
+/* ---------- scherm ---------- */
+const ABC = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+$('keys').innerHTML = ABC.map(l => `<button type="button" id="k${l}" data-l="${l}">${l}</button>`).join('') + '<button type="button" id="help">Help</button>';
+$('art').innerHTML = STEPS.join('') + eyes + smile;
+const chips = (el, n, list) => $(el).innerHTML = list.map(([v, t]) => `<label><input type="radio" name="${n}" id="${n}-${v}" value="${v}"${S[n] === v ? ' checked' : ''}><span>${t}</span></label>`).join('');
+
+function render() {
+  for (const m of ['menu', 'own', 'game']) $(m).hidden = S.screen !== m;
+  if (S.screen !== 'game') return;
+  const st = done(), L = letters(), left = MAX - wrong();
+  $('score').textContent = `Geraden ${S.score[0]}, mis ${S.score[1]}`;
+  picture();
+  $('left').textContent = st ? '' : (S.tip ? `Tip: ${S.tip}. ` : '') + `Nog ${left} ${left === 1 ? 'fout' : 'fouten'} over`;
+  const parts = S.word.split(/\s+/), long = Math.max(...parts.map(p => p.length));
+  const w = Math.min(innerWidth, 520) - 36; $('word').style.setProperty('--c', Math.floor(Math.min(36, w / long - 4)) + 'px');
+  $('word').replaceChildren(...parts.map(p => { const d = document.createElement('div');
+    for (const ch of p) { const i = document.createElement('i'), f = flat(ch), is = /[A-Z]/.test(f);
+      if (!is) { i.className = 'vast'; i.textContent = ch; }
+      else if (S.used.includes(f)) i.textContent = ch.toUpperCase();
+      else if (st === 'lose') { i.textContent = ch.toUpperCase(); i.className = 'mis'; }
+      d.append(i); } return d; }));
+  for (const l of ABC) { const b = $('k' + l), u = S.used.includes(l); b.disabled = u; b.className = u ? L.includes(l) ? 'ja' : 'nee' : ''; }
+  $('help').disabled = left < 2 || missing().length < 2;
+  $('keys').hidden = !!st; $('end').hidden = !st;
+  if (st) {
+    $('endT').textContent = st === 'win' ? 'Geraden!' : 'Helaas, mis!';
+    const n = wrong(); $('endP').textContent = st === 'win' ? n ? `Met ${n} ${n === 1 ? 'fout' : 'fouten'}` : 'Zonder één fout!' : `Het woord was: ${S.word}`;
+    $('next').textContent = S.own ? 'Nu de ander' : 'Volgend woord';
+  }
+}
+function after() {
+  const st = done();
+  if (st && !S.counted) { S.counted = true; S.score[st === 'win' ? 0 : 1]++;
+    (st === 'win' ? [523, 659, 784, 1047] : [330, 277, 220]).forEach((f, i) => tone(f, .25, .1 + i * .14)); }
+  render();
+}
+function guess(l) {
+  if (S.screen !== 'game' || done() || S.used.includes(l)) return;
+  S.used.push(l); letters().includes(l) ? tone(740) : tone(200, .16); after();
+}
+function deal(word, tip, own) { Object.assign(S, {word, tip, own, used: [], extra: 0, counted: false, screen: 'game'}); drawn = -1; render(); scrollTo(0, 0); }
+const seen = new Set();
+function pick() {
+  const cats = S.cat === 'Alles' ? Object.keys(WORDS) : [S.cat];
+  const all = cats.flatMap(k => WORDS[k].map(w => [w, k])).filter(([w]) => S.len === 'mix' || (w.length <= 6) === (S.len === 'kort'));
+  let pool = all.filter(([w]) => !seen.has(w)); if (!pool.length) { all.forEach(([w]) => seen.delete(w)); pool = all; }
+  const [w, k] = pool[Math.floor(Math.random() * pool.length)]; seen.add(w); deal(w, k.toLowerCase(), false);
+}
+function goOwn() { $('secret').value = $('tip').value = $('err').textContent = ''; S.screen = 'own'; render(); $('secret').focus(); }
+function goMenu() { S.screen = 'menu'; render(); }
+
+$('opt').addEventListener('change', e => { S[e.target.name] = e.target.value; try { localStorage.setItem(KEY, JSON.stringify({cat: S.cat, len: S.len})); } catch {} });
+$('opt').addEventListener('submit', e => { e.preventDefault(); pick(); });
+$('toOwn').onclick = goOwn; $('ownBack').onclick = $('back').onclick = $('endMenu').onclick = goMenu;
+$('ownForm').addEventListener('submit', e => {
+  e.preventDefault(); const w = $('secret').value.trim().replace(/\s+/g, ' ');
+  if (flat(w).replace(/[^A-Z]/g, '').length < 2) { $('err').textContent = 'Typ een woord van minstens twee letters.'; $('secret').focus(); return; }
+  if (/\d/.test(w)) { $('err').textContent = 'Cijfers kun je niet raden. Schrijf ze als woord.'; return; }
+  if (w.split(' ').some(p => p.length > 18)) { $('err').textContent = 'Dat woord is te lang. Neem er een van hooguit 18 letters.'; return; }
+  document.activeElement?.blur(); const t = $('tip').value.trim().replace(/\.+$/, ''); $('secret').value = $('tip').value = ''; deal(w, t, true);
+});
+$('keys').addEventListener('click', e => { const l = e.target.dataset.l; if (l) guess(l); });
+$('help').onclick = () => { const m = missing(); if (MAX - wrong() < 2 || m.length < 2) return; S.extra++; S.used.push(m[Math.floor(Math.random() * m.length)]); tone(440); after(); };
+$('next').onclick = () => S.own ? goOwn() : pick();
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const l = flat(e.key); if (S.screen === 'game' && /^[A-Z]$/.test(l)) guess(l); });
+addEventListener('resize', render);
+
+function start(d) { if (d.S) S = {...S, ...d.S}; chips('cats', 'cat', ['Alles', ...Object.keys(WORDS)].map(k => [k, k])); chips('lens', 'len', LENS); render();
+  if (d.f) { $('secret').value = d.f[0]; $('tip').value = d.f[1]; } }
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({S, f: [$('secret').value, $('tip').value]}));
+if (hot?.ready) hot.ready(d => start(d ?? {})); else start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
